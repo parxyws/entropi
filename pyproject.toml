@@ -1,0 +1,21 @@
+[project]
+name = "entropi"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [{ name = "Parxy" }]
+requires-python = ">=3.13"
+dependencies = [
+    "dotenv>=0.9.9",
+    "fastapi>=0.141.1",
+    "pandas>=3.0.5",
+    "sqlalchemy>=2.0.51",
+    "streamlit>=1.60.0",
+]
+
+[project.scripts]
+entropi = "entropi:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
