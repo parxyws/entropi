@@ -12,6 +12,56 @@ _SENTENCE_SPLIT_RE = re.compile(r'(\s*[.!?]+\s*)')
 _SENTENCE_BOUNDARY_RE = re.compile(r'^\s*[.!?]+\s*$')
 _FIRST_ALPHA_RE = re.compile(r'[a-zA-Z]')
 
+_YEAR_PATTERN = r"\d{4}"
+_UGM_FT = r"FAKULTAS\s+TEKNIK\s+UNIVERSITAS\s+GADJAH\s+MADA"
+_DASH_CLASS = r"[-–—\u2013\u2014]"  # hyphen + em/en dashes
+
+TAHUN_ANGGARAN_RE = re.compile(
+    r"tahun anggaran\s*" + _YEAR_PATTERN, re.IGNORECASE
+)
+
+TRAILING_INITIAL_RE = re.compile(r"\s+[A-Z]$")
+
+PREFIX_PATTERNS = [
+    # PERPANJANGAN/PERUBAHAN PENETAPAN TIM PROGRAM (HIBAH) PENELITIAN ...
+    re.compile(
+        r"^(?:PERPANJANGAN|PERUBAHAN)\s+PENETAPAN\s+TIM\s+PROGRAM\s+"
+        r"(?:HIBAH\s+)?PENELITIAN\s+",
+        re.IGNORECASE,
+    ),
+    # [FT UGM] / [RTA UGM] bracket prefix
+    re.compile(r"^\[(?:FT|RTA)\s+UGM\][:\s]*", re.IGNORECASE),
+    re.compile(
+        rf"^(?:PENETAPAN\s+)?(?:PERPANJANGAN\s+(?:PERIODE\s+)?)?"
+        rf"PELAKSANAAN\s+HIBAH\s+PENELITIAN\s+{_UGM_FT}\s+TAHUN\s+{_YEAR_PATTERN}"
+        rf"\s*{_DASH_CLASS}*\s*",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        rf"^(?:PERPANJANGAN|PERUBAHAN)?\s*PENETAPAN\s+TIM\s+PROGRAM\s+(?:HIBAH\s+)?"
+        rf"PENELITIAN\s+(?:DARI\s+ANGGARAN\s+TAHUNAN\s+)?{_UGM_FT}\s+TAHUN\s+{_YEAR_PATTERN}"
+        rf"\s*{_DASH_CLASS}*\s*",
+        re.IGNORECASE,
+    ),
+]
+
+TRAILING_DEPT_RE = re.compile(
+    rf"\s*{_DASH_CLASS}+\s*(?:DEPARTEMEN|DEPARTEMENT|BAGIAN)\s+[A-Z\s]+"
+    rf"(?:{_UGM_FT}\s+TAHUN\s+{_YEAR_PATTERN})?\s*$",
+    re.IGNORECASE,
+)
+
+
+def sanitize_title(text: str) -> str:
+    title = TAHUN_ANGGARAN_RE.sub("", text)
+    title = TRAILING_INITIAL_RE.sub("", title.strip())
+
+    for pattern in PREFIX_PATTERNS:
+        title = pattern.sub("", title).strip()
+
+    title = TRAILING_DEPT_RE.sub("", title).strip()
+    return title.strip()
+
 
 def sanitize_keyword(text: str) -> str:
     keyword = text.strip().lower()

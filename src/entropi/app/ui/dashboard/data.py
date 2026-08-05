@@ -1,66 +1,90 @@
-"""
-Dashboard cached data loaders.
-
-All functions here are decorated with ``@st.cache_data`` and act as the
-boundary between the UI layer and the service/database layer.
-No layout, chart, or CSS code lives in this module.
-"""
 import pandas as pd
 import streamlit as st
+from pandas import DataFrame
+from typing import cast
 
-from app.core.database import engine
-from app.util.keyword_store import load_efficiency_keyword_map
-from app.util.keyword_store import load_thresholds as _load_thresholds
+from entropi.databases.session import engine
+from entropi.app.core.logger import get_logger
+
+logger = get_logger("app.ui")
 
 
 @st.cache_data(ttl=300)
-def load_data(dataset_type: str) -> pd.DataFrame:
-    """Load categorization results from the SQLite database.
-
+def load_data(category_name: str = "research") -> DataFrame:
+    """
     Args:
-        dataset_type: One of ``"research"`` or ``"community_service"``.
-
-    Returns:
-        DataFrame with columns: Title, Year, Category, Status, Efficiency Focus,
-        Category Score, Category Gap, Max Efficiency Score, Alt Category, Alt Score, Reason.
+        category_name: Category name to filter by.
     """
-    query = """
-        SELECT r.title AS "Title",
-               r.year AS "Year",
-               v.category AS "Category",
-               v.status AS "Status",
-               v.is_efficiency AS "Efficiency Focus",
-               v.confidence_score AS "Category Score",
-               v.gap AS "Category Gap",
-               v.efficiency_score AS "Max Efficiency Score",
-               v.alt_category AS "Alt Category",
-               v.alt_score AS "Alt Score",
-               v.reason AS "Reason"
+    q = """
+        SELECT r.title,
+               r.year,
+               c.name  AS category,
+               v.status,
+               v.is_entropy,
+               v.confidence_score,
+               v.gap,
+               pf.name AS predicted_field,
+               v.entropy_score,
+               af.name AS alt_field,
+               v.alt_score,
+               v.reason,
+               v.batch_id
         FROM researches r
-        LEFT JOIN research_validation_flags v ON r.id = v.research_id
-        WHERE r.contribution_category = :dataset_type
-        ORDER BY r.year, r.title
-    """
-    df = pd.read_sql(query, engine, params={"dataset_type": dataset_type})
-    df["Year"] = df["Year"].astype(str)
-    return df
+                 INNER JOIN categories c ON r.category_id = c.id
+                 LEFT JOIN validation_flags v ON r.id = v.research_id
+                 INNER JOIN validation_batches v1 ON v.batch_id = v1.id
+                 LEFT JOIN fields pf ON pf.id = v.predicted_field_id
+                 LEFT JOIN fields af ON af.id = v.alt_field_id
+        WHERE c.name = :category_name
+          AND v1.is_active = TRUE
+        ORDER BY r.year, r.title;
+        """
+    try:
+        df = cast(DataFrame, pd.read_sql(q, engine, params={"category_name": category_name}))
+        if df.empty:
+            return DataFrame()
+        df["year"] = df["year"].astype(str)
+        return df
+    except Exception as e:
+        logger.error(f"Database error in load_data('{category_name}'): {e}", exc_info=True)
+        return DataFrame()
+
+
+@st.cache_data(ttl=300)
+def load_categories() -> list[str]:
+    q = """
+        SELECT c.name
+        FROM categories c
+        """
+    try:
+        df = pd.read_sql(q, engine)
+        return df["name"].unique().tolist()
+    except Exception as e:
+        logger.error(f"Database error in load_categories(): {e}", exc_info=True)
+        return []
 
 
 @st.cache_data(ttl=300)
 def load_entropy_keywords() -> dict[str, list[str]]:
-    """Load the EN entropy keyword map from the database.
+    q = """
+        SELECT fi.keyword,
+               f.name AS field
+        FROM field_keywords fi
+                 INNER JOIN fields f ON fi.field_id = f.id
+        WHERE fi.language = 'EN'
+        """
+    try:
+        df = cast(DataFrame, pd.read_sql(q, engine))
+        if df.empty:
+            return {}
 
-    Returns:
-        Dict mapping category label → list of keywords.
-    """
-    return load_efficiency_keyword_map(lang="EN")
+        keyword_map = {}
+        for field in df["field"].unique().tolist():
+            field_df = df[df["field"] == field]
+            keyword_map[field] = field_df["keyword"].tolist()
 
+        return keyword_map
+    except Exception as e:
+        logger.error(f"Database error in load_entropy_keywords(): {e}", exc_info=True)
+        return {}
 
-@st.cache_data(ttl=300)
-def load_active_thresholds() -> dict[str, float]:
-    """Load categorization thresholds from the database (falls back to hardcoded constants).
-
-    Returns:
-        Dict with keys: confidence_threshold, gap_threshold, eff_threshold.
-    """
-    return _load_thresholds()

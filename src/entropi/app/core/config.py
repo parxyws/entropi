@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+# Project root — 4 levels up from this file:
+# config.py → core/ → app/ → entropi/ → src/ → project root
+BASE_DIR = Path(__file__).resolve().parents[4]
 
 
 class Configuration:

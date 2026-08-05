@@ -3,8 +3,8 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 
-from app.api.deps import verify_api_key
-from app.api.response import APIResponse
+from ..deps import verify_api_key
+from ..response import APIResponse
 
 
 router = APIRouter(

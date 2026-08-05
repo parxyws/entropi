@@ -97,12 +97,12 @@ CREATE TABLE "validation_flags"
     "id"                     varchar(36) PRIMARY KEY            NOT NULL,
     "research_id"            varchar(36)                        NOT NULL,
     "batch_id"               varchar(36)                        NOT NULL,
-    "predicted_field_id"     varchar(36),
+    "field_id"               varchar(36),
     "confidence_score"       double precision,
     "alt_field_id"           varchar(36),
     "alt_score"              double precision,
     "gap"                    double precision,
-    "status"                 varchar(32) DEFAULT 'Uncategorized',
+    "status"                 varchar(32) DEFAULT 'uncategorized',
     "reason"                 text,
     "is_entropy"             boolean     DEFAULT false,
     "entropy_score"          double precision,
@@ -170,7 +170,7 @@ ALTER TABLE "validation_flags"
 ALTER TABLE "validation_flags"
     ADD FOREIGN KEY ("batch_id") REFERENCES "validation_batches" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "validation_flags"
-    ADD FOREIGN KEY ("predicted_field_id") REFERENCES "fields" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+    ADD FOREIGN KEY ("field_id") REFERENCES "fields" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "validation_flags"
     ADD FOREIGN KEY ("alt_field_id") REFERENCES "fields" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "validation_flags"

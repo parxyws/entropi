@@ -23,14 +23,10 @@ class SettingItem:
 
 
 def get_all_settings(session: Session) -> list[MLConfig]:
-    """Retrieve all configuration entries from the database."""
     return list(session.scalars(select(MLConfig)).all())
 
 
 def get_settings_dict(session: Session) -> dict[str, float]:
-    """Retrieve all configuration settings as a key-value dictionary.
-    Falls back to DEFAULT_SETTINGS for any missing standard keys.
-    """
     db_configs = session.scalars(select(MLConfig)).all()
     result = dict(DEFAULT_SETTINGS)
     for cfg in db_configs:
@@ -39,7 +35,6 @@ def get_settings_dict(session: Session) -> dict[str, float]:
 
 
 def get_setting(session: Session, key: str, default: float | None = None) -> float | None:
-    """Retrieve a single setting value by key."""
     config = session.scalar(select(MLConfig).where(MLConfig.key == key))
     if config is not None:
         return config.value
@@ -88,3 +83,4 @@ def update_settings_batch(session: Session, settings_map: dict[str, float]) -> d
 
 def set_active_batch() -> str:
     """Set the active batch."""
+

@@ -1,12 +1,32 @@
-DASHBOARD_APP ?= app/ui/dashboard/main.py
+DASHBOARD_APP ?= src/entropi/app/ui/dashboard/main.py
 
+# ── App ────────────────────────────────────────────────────────────────────────
 ui:
-	PYTHONPATH=$(shell pwd) streamlit run ${DASHBOARD_APP}
+	uv run streamlit run $(DASHBOARD_APP)
 
 api:
-	PYTHONPATH=$(shell pwd) uvicorn app.api.main:app --reload
+	uv run uvicorn entropi.app.api.main:app --reload
 
 init-sqlite:
-	> entropy.db
+	> db/entropy.db
 
-.PHONY: ui api init-sqlite
+# ── Alembic migrations ─────────────────────────────────────────────────────────
+migrate:
+	uv run alembic upgrade head
+
+migrate-down:
+	uv run alembic downgrade -1
+
+migrate-new:
+	uv run alembic revision --autogenerate -m "$(name)"
+
+migrate-history:
+	uv run alembic history --verbose
+
+migrate-current:
+	uv run alembic current
+
+stamp:
+	uv run alembic stamp head
+
+.PHONY: ui api init-sqlite migrate migrate-down migrate-new migrate-history migrate-current stamp

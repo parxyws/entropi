@@ -6,7 +6,7 @@ import pandas as pd
 from sqlalchemy import insert, select
 from sqlalchemy.orm import Session
 
-from app.core.logger import get_logger
+from entropi.app.core.logger import get_logger
 from entropi.databases.models import (
     Author,
     Field,
@@ -15,8 +15,8 @@ from entropi.databases.models import (
     research_authors,
     research_institutions,
 )
-from app.util.loader import load_research_data
-from app.util.prepocessor import (
+from entropi.util.loader import load_research_data
+from entropi.util.prepocessor import (
     formatting_author,
     formatting_institution,
     parse_date,

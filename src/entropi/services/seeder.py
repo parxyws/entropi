@@ -2,10 +2,10 @@ import json
 from pathlib import Path
 from sqlalchemy import insert, select
 
-from app.core.database import SessionLocal, init_db
+from entropi.databases.session import SessionLocal, init_db
 from entropi.databases.models import Category, EntropyKeyword, Field, FieldKeyword, MLConfig
 
-_DEFAULT_DATA_DIR = Path("assets")
+_DEFAULT_DATA_DIR = Path("data")
 
 
 def seeder(data_dir: Path | str | None = None) -> None:

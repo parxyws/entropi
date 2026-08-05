@@ -8,7 +8,7 @@ and makes it easy to reuse them on other pages.
 import pandas as pd
 import plotly.graph_objects as go
 
-from app.ui.dashboard.theme import (
+from entropi.app.ui.dashboard.theme import (
     COLORS,
     CATEGORY_COLORS,
     CATEGORY_ORDER,
@@ -84,20 +84,20 @@ def make_drill_chart(cat_drill: pd.DataFrame, drill_year: str) -> go.Figure:
     """
     fig = go.Figure()
     fig.add_trace(go.Bar(
-        x=cat_drill["Category"],
-        y=cat_drill["Total"],
+        x=cat_drill["category"],
+        y=cat_drill["total"],
         name="Total",
         marker_color="rgba(148,163,184,0.2)",
-        text=cat_drill["Total"],
+        text=cat_drill["total"],
         textposition="outside",
         textfont=dict(color=COLORS["text_muted"], size=11),
     ))
     fig.add_trace(go.Bar(
-        x=cat_drill["Category"],
-        y=cat_drill["Entropy Count"],
+        x=cat_drill["category"],
+        y=cat_drill["entropy_count"],
         name="Entropy Related",
         marker_color=COLORS["teal"],
-        text=cat_drill["Entropy Count"],
+        text=cat_drill["entropy_count"],
         textposition="outside",
         textfont=dict(color=COLORS["teal"], size=11),
     ))
@@ -136,7 +136,7 @@ def make_trend_chart(eff_yes_only: pd.DataFrame, eff_no_only: pd.DataFrame) -> g
 
     fig = go.Figure()
     fig.add_trace(go.Scatter(
-        x=eff_yes_only["Year"],
+        x=eff_yes_only["year"],
         y=eff_yes_only["Count"],
         mode="lines+markers+text",
         name="Entropy Related",
@@ -150,7 +150,7 @@ def make_trend_chart(eff_yes_only: pd.DataFrame, eff_no_only: pd.DataFrame) -> g
     ))
     if not eff_no_only.empty:
         fig.add_trace(go.Scatter(
-            x=eff_no_only["Year"],
+            x=eff_no_only["year"],
             y=eff_no_only["Count"],
             mode="lines+markers",
             name="Non-Entropy ",
@@ -185,10 +185,10 @@ def make_category_donut(cat_counts: pd.DataFrame, total: int) -> go.Figure:
     Returns:
         Plotly Figure.
     """
-    cat_colors = [CATEGORY_COLORS.get(c, COLORS["text_muted"]) for c in cat_counts["Category"]]
+    cat_colors = [CATEGORY_COLORS.get(c, COLORS["text_muted"]) for c in cat_counts["category"]]
     fig = go.Figure(data=[go.Pie(
-        labels=cat_counts["Category"],
-        values=cat_counts["Count"],
+        labels=cat_counts["category"],
+        values=cat_counts["count"],
         hole=0.55,
         marker_colors=cat_colors,
         textinfo="label+percent",
@@ -231,13 +231,13 @@ def make_status_bar(status_cat: pd.DataFrame) -> go.Figure:
     }
     fig = go.Figure()
     for status in ["Clear", "Ambiguous", "Uncategorized"]:
-        s_data = status_cat[status_cat["Status"] == status]
+        s_data = status_cat[status_cat["status"] == status]
         fig.add_trace(go.Bar(
-            x=s_data["Category"],
-            y=s_data["Count"],
+            x=s_data["category"],
+            y=s_data["count"],
             name=status,
             marker_color=status_colors.get(status, COLORS["text_muted"]),
-            text=s_data["Count"],
+            text=s_data["count"],
             textposition="outside",
             textfont=dict(size=10),
         ))
@@ -269,7 +269,7 @@ def make_confidence_histogram(df_year: pd.DataFrame, conf_threshold: float) -> g
         Plotly Figure.
     """
     fig = go.Figure(data=[go.Histogram(
-        x=df_year["Category Score"],
+        x=df_year["confidence_score"],
         nbinsx=25,
         marker_color=COLORS["primary"],
         opacity=0.85,

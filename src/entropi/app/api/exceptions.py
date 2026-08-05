@@ -2,8 +2,8 @@ from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api.response import APIResponse
-from app.core.logger import get_logger
+from response import APIResponse
+from entropi.app.core.logger import get_logger
 
 logger = get_logger("app.api.exceptions")
 

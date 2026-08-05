@@ -4,7 +4,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Optional
 
-from app.core.config import configuration
+from entropi.app.core.config import configuration
 
 logging_config = {
     "version": 1,

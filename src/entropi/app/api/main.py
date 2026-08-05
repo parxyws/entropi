@@ -1,8 +1,8 @@
 from fastapi import FastAPI, APIRouter
 
-from app.api.exceptions import register_exception_handlers
-from app.api.routes import file, research
-from app.core.logger import get_logger
+from entropi.app.api.exceptions import register_exception_handlers
+from entropi.app.api.routes import file, research
+from entropi.app.core.logger import get_logger
 
 logger = get_logger("app.api")
 

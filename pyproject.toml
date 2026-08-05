@@ -6,9 +6,15 @@ readme = "README.md"
 authors = [{ name = "Parxy" }]
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.19.0",
     "dotenv>=0.9.9",
     "fastapi>=0.141.1",
+    "numpy>=2.5.1",
     "pandas>=3.0.5",
+    "plotly>=6.9.0",
+    "pydantic>=2.13.4",
+    "scikit-learn>=1.9.0",
+    "sentence-transformers>=5.6.1",
     "sqlalchemy>=2.0.51",
     "streamlit>=1.60.0",
 ]

@@ -5,9 +5,9 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 
-from app.api.deps import initialize_db, verify_api_key
-from app.api.response import APIResponse, success_response
-from app.services.research import ResearchResult, create_research_data
+from ..deps import initialize_db, verify_api_key
+from ..response import APIResponse, success_response
+from entropi.services.research import ResearchResult, create_research_data
 
 
 router = APIRouter(
